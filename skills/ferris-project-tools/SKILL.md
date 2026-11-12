@@ -23,9 +23,9 @@ Use the Ferris MCP tools to find what changed, search project knowledge, and man
 
 For "what's new" or "what should I do next" questions, start with `list_my_recent_updates`. It works across all of the user's projects and needs no ids.
 
-For "my brief" or "what's my day", call `get_daily_brief` with the organization id from `list_organizations`. It only reads. When `preparing` is true, Ferris is still writing the brief's sentences; show what is there. `prepare_daily_brief` starts the brief the way opening the Ferris Inbox does (it fixes today's moves); call it only when the user asks for their brief and it has not been started today, then read it again with `get_daily_brief`.
+For "my brief" or "what's my day", call `get_daily_brief` with the organization id from `list_organizations`. It only reads. When `preparing` is true, Ferris is still writing the day's headline; show what is there, and later reads fill in the rest of the sentences. With a `project_id`, only that project's part comes back. `prepare_daily_brief` starts the brief the way opening the Ferris Inbox does (it fixes today's moves); call it only when the user asks for their brief and it has not been started today, then read it again with `get_daily_brief`.
 
-For "go through my Flow", call `list_my_flow_cards` with the project id and show one card at a time: its headline, Ferris's sitrep and recommended button, and its buttons. Press a button with `answer_flow_card` only after the user picks it; a button with an `input_label` needs their words in `input`, one with `needs_person` a `person_actor_id`. When the result has `others_not_told: true`, tell the user nobody was told and show `drafted_messages`; offer to post one as a task comment, and post nothing without a yes.
+For "go through my Flow", call `list_my_flow_cards` with the project id and show one card at a time: its headline, Ferris's sitrep and recommended button, and its buttons. Press a button with `answer_flow_card` only after the user picks it; a button with an `input_label` needs their words in `input` (an option button sends the chosen option's label), one with `needs_person` a `person_actor_id`, and `not_needed` a `reason_pick` from the button's `reasons` (with `covered_by_task`, the covering task's id in `linked_task_id`). When the result has `others_not_told: true`, tell the user nobody was told and show `drafted_messages`; offer to post one as a task comment, and post nothing without a yes.
 
 For one project's next steps, `get_next_actions` ranks the user's own work by default. In `list_project_actors`, the user's own actor has `is_you: true`.
 
@@ -92,10 +92,10 @@ Use Ferris how-to facts in your answer without citing them, and do not mention t
 | Tool | Required | Optional |
 | ---- | -------- | -------- |
 | `list_my_recent_updates` | -- | `days`, `project_id`, `limit` |
-| `get_daily_brief` | `organization_id` | `timezone` |
-| `prepare_daily_brief` | `organization_id` | `timezone` |
+| `get_daily_brief` | `organization_id` | `timezone`, `project_id` |
+| `prepare_daily_brief` | `organization_id` | `timezone`, `project_id` |
 | `list_my_flow_cards` | `project_id` | `limit`, `start` |
-| `answer_flow_card` | `project_id`, `task_id`, `button` | `input`, `person_actor_id`, `task_ids` |
+| `answer_flow_card` | `project_id`, `task_id`, `button` | `input`, `person_actor_id`, `task_ids`, `reason_pick`, `linked_task_id` |
 | `get_next_actions` | `project_id` | `actor_id`, `limit` |
 
 ### Organizations and projects
