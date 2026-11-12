@@ -11,6 +11,7 @@ Use the Ferris MCP tools to find what changed, search project knowledge, and man
 
 - Finding what changed for the user recently, or what to work on next (`list_my_recent_updates`)
 - The user's daily brief across their projects, as the Ferris Inbox shows it (`get_daily_brief`)
+- The user's Flow cards in a project, one at a time, and their buttons (`list_my_flow_cards`, `answer_flow_card`)
 - Searching project knowledge for meetings, decisions, documents, and notes
 - Answering how Ferris itself works (Inbox, Tasks, Chat, client portal, magic links, meetings, knowledge, sync, workflows, agents, integrations) with `search_software_context` and bank `ferris-documentation`
 - Looking up third-party platform docs (Qualtrics, EngineHire, and others) attached to a project
@@ -23,6 +24,8 @@ Use the Ferris MCP tools to find what changed, search project knowledge, and man
 For "what's new" or "what should I do next" questions, start with `list_my_recent_updates`. It works across all of the user's projects and needs no ids.
 
 For "my brief" or "what's my day", call `get_daily_brief` with the organization id from `list_organizations`. It only reads. When `preparing` is true, Ferris is still writing the brief's sentences; show what is there. `prepare_daily_brief` starts the brief the way opening the Ferris Inbox does (it fixes today's moves); call it only when the user asks for their brief and it has not been started today, then read it again with `get_daily_brief`.
+
+For "go through my Flow", call `list_my_flow_cards` with the project id and show one card at a time: its headline, Ferris's sitrep and recommended button, and its buttons. Press a button with `answer_flow_card` only after the user picks it; a button with an `input_label` needs their words in `input`, one with `needs_person` a `person_actor_id`. When the result has `others_not_told: true`, tell the user nobody was told and show `drafted_messages`; offer to post one as a task comment, and post nothing without a yes.
 
 For one project's next steps, `get_next_actions` ranks the user's own work by default. In `list_project_actors`, the user's own actor has `is_you: true`.
 
@@ -91,6 +94,8 @@ Use Ferris how-to facts in your answer without citing them, and do not mention t
 | `list_my_recent_updates` | -- | `days`, `project_id`, `limit` |
 | `get_daily_brief` | `organization_id` | `timezone` |
 | `prepare_daily_brief` | `organization_id` | `timezone` |
+| `list_my_flow_cards` | `project_id` | `limit`, `start` |
+| `answer_flow_card` | `project_id`, `task_id`, `button` | `input`, `person_actor_id`, `task_ids` |
 | `get_next_actions` | `project_id` | `actor_id`, `limit` |
 
 ### Organizations and projects
