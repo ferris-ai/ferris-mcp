@@ -91,6 +91,9 @@ Tools marked **Write (destructive)** delete, cancel, remove, overwrite, or send 
 | Tool | Access | What it does |
 | ---- | ------ | ------------ |
 | `list_my_recent_updates` | Read | List what changed for you in Ferris over the last few days, across your projects: tasks assigned to you, changes and new comments on your open tasks, @-mentions of you, client questions you own, tasks that were unblocked, and action items from recent meetings. |
+| `get_daily_brief` | Read | Your daily brief for an organization, as the Ferris Inbox shows it: the headline, your moves across projects, quick calls waiting on you, and what is coming up. |
+| `prepare_daily_brief` | Write | Start today's brief the way opening the Ferris Inbox does: fix today's moves and have Ferris write the brief. |
+| `get_next_actions` | Read | Your ranked next steps in a project: work in progress and up to three ready tasks worth doing next. |
 
 ### Organizations and projects
 
@@ -106,7 +109,7 @@ Tools marked **Write (destructive)** delete, cancel, remove, overwrite, or send 
 | Tool | Access | What it does |
 | ---- | ------ | ------------ |
 | `list_project_members` | Read | People on the project team: name, email, role, and time zone. |
-| `list_project_actors` | Read | People and agents you can assign or mention. |
+| `list_project_actors` | Read | People and agents you can assign or mention. Your own actor is marked `is_you`. |
 | `list_project_contacts` | Read | Account contacts placed on this project. |
 | `add_project_member` | Write | Put an organization member on a project with their org title, and set up their assistant. |
 | `remove_project_member` | Write (destructive) | Take a member off a project. |

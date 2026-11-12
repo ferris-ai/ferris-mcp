@@ -10,6 +10,7 @@ Use the Ferris MCP tools to find what changed, search project knowledge, and man
 ## When to Use
 
 - Finding what changed for the user recently, or what to work on next (`list_my_recent_updates`)
+- The user's daily brief across their projects, as the Ferris Inbox shows it (`get_daily_brief`)
 - Searching project knowledge for meetings, decisions, documents, and notes
 - Answering how Ferris itself works (Inbox, Tasks, Chat, client portal, magic links, meetings, knowledge, sync, workflows, agents, integrations) with `search_software_context` and bank `ferris-documentation`
 - Looking up third-party platform docs (Qualtrics, EngineHire, and others) attached to a project
@@ -20,6 +21,10 @@ Use the Ferris MCP tools to find what changed, search project knowledge, and man
 ## Key Workflow Pattern
 
 For "what's new" or "what should I do next" questions, start with `list_my_recent_updates`. It works across all of the user's projects and needs no ids.
+
+For "my brief" or "what's my day", call `get_daily_brief` with the organization id from `list_organizations`. It only reads. When `preparing` is true, Ferris is still writing the brief's sentences; show what is there. `prepare_daily_brief` starts the brief the way opening the Ferris Inbox does (it fixes today's moves); call it only when the user asks for their brief and it has not been started today, then read it again with `get_daily_brief`.
+
+For one project's next steps, `get_next_actions` ranks the user's own work by default. In `list_project_actors`, the user's own actor has `is_you: true`.
 
 Most other tools need a `project_id`. Get it from `list_projects` (optionally with `name_filter`), then pass it to the other calls.
 
@@ -84,6 +89,9 @@ Use Ferris how-to facts in your answer without citing them, and do not mention t
 | Tool | Required | Optional |
 | ---- | -------- | -------- |
 | `list_my_recent_updates` | -- | `days`, `project_id`, `limit` |
+| `get_daily_brief` | `organization_id` | `timezone` |
+| `prepare_daily_brief` | `organization_id` | `timezone` |
+| `get_next_actions` | `project_id` | `actor_id`, `limit` |
 
 ### Organizations and projects
 
