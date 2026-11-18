@@ -1,6 +1,6 @@
 ---
 name: ferris-project-tools
-description: Work with Ferris projects, tasks, issues, deliverables, requirements, documents, meetings, and client contacts, and search project or Ferris product knowledge. Use when working with client projects, tracking tasks, reviewing documents, searching project context, or answering how Ferris itself works.
+description: Work with Ferris projects, tasks, issues, deliverables, milestones, workstreams, requirements, documents, meetings, and client contacts, and search project or Ferris product knowledge. Use when working with client projects, tracking tasks, reviewing documents, searching project context, or answering how Ferris itself works.
 ---
 
 # Ferris Project Tools
@@ -13,7 +13,7 @@ Use the Ferris MCP tools to find what changed, search project knowledge, and man
 - Searching project knowledge for meetings, decisions, documents, and notes
 - Answering how Ferris itself works (Inbox, Tasks, Chat, client portal, magic links, meetings, knowledge, sync, workflows, agents, integrations) with `search_software_context` and bank `ferris-documentation`
 - Looking up third-party platform docs (Qualtrics, EngineHire, and others) attached to a project
-- Creating, updating, or tracking tasks, issues, deliverables, and requirements
+- Creating, updating, or tracking tasks, issues, deliverables, milestones, workstreams, and requirements
 - Browsing project documents and their summaries
 - Looking up project members, contacts, and actors for task assignment
 
@@ -41,6 +41,28 @@ Do not use `search_software_context` for what happened on an engagement. Do not 
 - A client's sign-off or decision is its own task with the client contact as `responsible`. Leave its `estimated_days` empty.
 
 Task statuses: `backlog`, `pending`, `in_progress`, `review`, `blocked`, `completed`, `cancelled`. Priorities: `critical`, `high`, `medium`, `low`.
+
+## Milestones and workstreams
+
+A milestone is a dated checkpoint. It groups the deliverables that must be done by its `target_date` (`YYYY-MM-DD`).
+
+- `date_source` says where the date comes from. `client` is a date the client committed to. `internal` is your own target. The default is `internal`.
+- Milestone statuses: `planned`, `in_progress`, `met`, `missed`, `cancelled`. A new milestone is `planned`.
+- A deliverable can be in more than one milestone.
+- In milestone `assignees`, the `accountable` person is the owner. The `consulted` and `informed` people are the team.
+- `list_milestones` returns milestones in date order. If you omit `status`, it returns all milestones that are not cancelled.
+- `cancel_milestone` keeps the milestone's deliverables.
+
+A workstream groups deliverables by topic.
+
+- A workstream name must be unique in the project.
+- A deliverable is in one workstream at most. If you list a deliverable in a workstream, it moves from its old workstream.
+- To move one deliverable, you can also set `workstream_id` with `update_deliverable`. Send `null` to take it out of its workstream.
+- `delete_workstream` keeps the workstream's deliverables. They are then in no workstream.
+
+On `update_milestone` and `update_workstream`, only the fields you send change. `deliverable_ids` and `assignees` each replace the whole set.
+
+`get_project` also returns the project's milestones and workstreams, each with its `deliverable_ids`.
 
 ## Search notes
 
@@ -116,15 +138,28 @@ Use Ferris how-to facts in your answer without citing them, and do not mention t
 
 | Tool | Required | Optional |
 | ---- | -------- | -------- |
-| `list_deliverables` | `project_id` | `status`, `requirement_id`, `limit`, `offset` |
+| `list_deliverables` | `project_id` | `status`, `requirement_id`, `workstream_id`, `limit`, `offset` |
 | `get_deliverable` | `project_id`, `deliverable_id` | -- |
-| `create_deliverable` | `project_id`, `title` | `status`, `description`, `priority`, `requirement_ids`, `start_date`, `due_date`, `assignees` |
-| `update_deliverable` | `project_id`, `deliverable_id` | `title`, `description`, `status`, `priority`, `requirement_ids`, `start_date`, `due_date`, `assignees` |
+| `create_deliverable` | `project_id`, `title` | `status`, `description`, `priority`, `requirement_ids`, `workstream_id`, `start_date`, `due_date`, `assignees` |
+| `update_deliverable` | `project_id`, `deliverable_id` | `title`, `description`, `status`, `priority`, `requirement_ids`, `workstream_id`, `start_date`, `due_date`, `assignees` |
 | `cancel_deliverable` | `project_id`, `deliverable_id` | -- |
 | `list_requirements` | `project_id` | `status`, `uncovered_only`, `limit`, `offset` |
 | `bulk_create_requirements` | `project_id`, `items` | -- |
 | `update_requirement` | `project_id`, `requirement_id` | `title`, `description`, `requirement_type`, `status`, `acceptance_criteria`, `source`, `sort_order`, `assignees` |
 | `delete_requirement` | `project_id`, `requirement_id` | -- |
+
+### Milestones and workstreams
+
+| Tool | Required | Optional |
+| ---- | -------- | -------- |
+| `list_milestones` | `project_id` | `status`, `deliverable_id`, `limit`, `offset` |
+| `create_milestone` | `project_id`, `name` | `description`, `target_date`, `date_source`, `status`, `deliverable_ids`, `assignees` |
+| `update_milestone` | `project_id`, `milestone_id` | `name`, `description`, `target_date`, `date_source`, `status`, `deliverable_ids`, `assignees` |
+| `cancel_milestone` | `project_id`, `milestone_id` | -- |
+| `list_workstreams` | `project_id` | `limit`, `offset` |
+| `create_workstream` | `project_id`, `name` | `description`, `deliverable_ids` |
+| `update_workstream` | `project_id`, `workstream_id` | `name`, `description`, `deliverable_ids` |
+| `delete_workstream` | `project_id`, `workstream_id` | -- |
 
 ### Documents and search
 
@@ -224,6 +259,23 @@ Each update has a `type` (`assigned`, `unblocked`, `updated`, `comment`, `mentio
   "priority": "high",
   "due_date": "2026-08-15",
   "assignees": [{ "actor_id": "<actor_id>", "raci_role": "responsible" }]
+} }
+```
+
+### Plan a milestone
+
+```json
+// 1. Find the deliverables
+{ "tool": "list_deliverables", "arguments": { "project_id": "<project_id>" } }
+
+// 2. Create the milestone with its date and owner
+{ "tool": "create_milestone", "arguments": {
+  "project_id": "<project_id>",
+  "name": "Pilot go-live",
+  "target_date": "2026-09-30",
+  "date_source": "client",
+  "deliverable_ids": ["<deliverable_id>", "<deliverable_id>"],
+  "assignees": [{ "actor_id": "<actor_id>", "raci_role": "accountable" }]
 } }
 ```
 

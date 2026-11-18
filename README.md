@@ -98,7 +98,7 @@ Tools marked **Write (destructive)** delete, cancel, remove, overwrite, or send 
 | ---- | ------ | ------------ |
 | `list_organizations` | Read | List all organizations the authenticated user belongs to, including the user's role in each. |
 | `list_projects` | Read | List the projects you can see, with each project's id, name, description, organization, and client account. |
-| `get_project` | Read | Get full details of a specific project by ID. |
+| `get_project` | Read | Get full details of a specific project by ID, with its milestones and workstreams. |
 | `update_project` | Write (destructive) | Update a project's fields. |
 
 ### Project team
@@ -145,7 +145,7 @@ Tools marked **Write (destructive)** delete, cancel, remove, overwrite, or send 
 
 | Tool | Access | What it does |
 | ---- | ------ | ------------ |
-| `list_deliverables` | Read | Deliverables on a project, each with the requirement_ids it satisfies. |
+| `list_deliverables` | Read | Deliverables on a project, each with the requirement_ids it satisfies. You can filter by workstream. |
 | `get_deliverable` | Read | Get one deliverable on a project, with the requirement_ids it satisfies. |
 | `create_deliverable` | Write | Create a deliverable on a project. |
 | `update_deliverable` | Write (destructive) | Change a deliverable. |
@@ -154,6 +154,19 @@ Tools marked **Write (destructive)** delete, cancel, remove, overwrite, or send 
 | `bulk_create_requirements` | Write | Create requirements on a project (1-50). |
 | `update_requirement` | Write (destructive) | Change a requirement. |
 | `delete_requirement` | Write (destructive) | Delete a requirement and its deliverable links. |
+
+### Milestones and workstreams
+
+| Tool | Access | What it does |
+| ---- | ------ | ------------ |
+| `list_milestones` | Read | Milestones on a project in date order, each with its target date, status, owner, team, and deliverable_ids. |
+| `create_milestone` | Write | Create a milestone: a dated checkpoint for a set of deliverables. |
+| `update_milestone` | Write (destructive) | Change a milestone. Only the fields you send change. |
+| `cancel_milestone` | Write (destructive) | Cancel a milestone. Its deliverables stay. |
+| `list_workstreams` | Read | Workstreams on a project, each with its deliverable_ids. A workstream groups deliverables by topic. |
+| `create_workstream` | Write | Create a workstream. A deliverable you list moves into it. |
+| `update_workstream` | Write (destructive) | Change a workstream. Only the fields you send change. |
+| `delete_workstream` | Write (destructive) | Delete a workstream. Its deliverables stay, in no workstream. |
 
 ### Documents and search
 
