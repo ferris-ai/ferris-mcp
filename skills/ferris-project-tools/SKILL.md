@@ -145,8 +145,10 @@ Use Ferris how-to facts in your answer without citing them, and do not mention t
 | `cancel_deliverable` | `project_id`, `deliverable_id` | -- |
 | `list_requirements` | `project_id` | `status`, `uncovered_only`, `limit`, `offset` |
 | `bulk_create_requirements` | `project_id`, `items` | -- |
-| `update_requirement` | `project_id`, `requirement_id` | `title`, `description`, `requirement_type`, `status`, `acceptance_criteria`, `source`, `sort_order`, `assignees` |
+| `update_requirement` | `project_id`, `requirement_id` | `title`, `description`, `requirement_type`, `status`, `met_at`, `acceptance_criteria`, `source`, `sort_order`, `assignees` |
 | `delete_requirement` | `project_id`, `requirement_id` | -- |
+
+A requirement's `status` is `proposed`, `confirmed`, `withdrawn` or `done`. Set `done` when someone says the requirement is met. `met_at` says when: it is set only with `done`, defaults to now, and is cleared when the status leaves `done`.
 
 ### Milestones and workstreams
 
