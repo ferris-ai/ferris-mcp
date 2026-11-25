@@ -105,7 +105,7 @@ Tools marked **Write (destructive)** delete, cancel, remove, overwrite, or send 
 
 | Tool | Access | What it does |
 | ---- | ------ | ------------ |
-| `list_project_members` | Read | People on the project team: name, email, and role. |
+| `list_project_members` | Read | People on the project team: name, email, role, and time zone. |
 | `list_project_actors` | Read | People and agents you can assign or mention. |
 | `list_project_contacts` | Read | Account contacts placed on this project. |
 | `add_project_member` | Write | Put an organization member on a project with their org title, and set up their assistant. |
@@ -204,7 +204,7 @@ Tools marked **Write (destructive)** delete, cancel, remove, overwrite, or send 
 
 | Tool | Access | What it does |
 | ---- | ------ | ------------ |
-| `list_org_members` | Read | People in an organization: user_id, name, email, org role (owner, admin, member, viewer), and title. |
+| `list_org_members` | Read | People in an organization: user_id, name, email, org role (owner, admin, member, viewer), title, and time zone. |
 | `update_org_member` | Write (destructive) | Change a person's org role or title. |
 | `invite_org_member` | Write (destructive) | Email an invitation to join the organization. |
 | `list_org_invitations` | Read | Invitations that have not been accepted yet. |
