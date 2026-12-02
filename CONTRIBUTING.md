@@ -1,4 +1,4 @@
-# Agent notes
+# Contributing
 
 This repo packages the Ferris MCP server as a plugin for Claude Code, Codex and Cursor. The server at `https://api.tryferris.app/ferris/mcp` owns the tools. The plugin only points to it and adds skills.
 
@@ -31,6 +31,6 @@ rm -f ferris-openai-plugin.zip
 rm -rf "$staging_dir"
 ```
 
-Keep these steps here, not in a script file. The Claude plugin directory refuses scripts from organizations that are not Verified.
+Keep these steps here, not in a script file. Also keep this file's name: do not rename it to `AGENTS.md` or `CLAUDE.md`. The Claude plugin directory refuses scripts and agent instruction files from organizations that are not Verified.
 
 This repo is public on GitHub. Do not add internal repo names, file paths, ticket ids or hostnames.
