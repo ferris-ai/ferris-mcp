@@ -1,6 +1,6 @@
 ---
 name: ferris-project-tools
-description: Work with Ferris projects, tasks, issues, deliverables, milestones, workstreams, requirements, documents, meetings, and client contacts, and search project or Ferris product knowledge. Use when working with client projects, tracking tasks, reviewing documents, searching project context, or answering how Ferris itself works.
+description: Work with Ferris projects, tasks, issues, deliverables, milestones, workstreams, requirements, documents, meetings, and client contacts, see what changed and what is planned, forecast the schedule, and search project, organization or Ferris product knowledge. Use when working with client projects, tracking tasks, reviewing documents, searching project context, or answering how Ferris itself works.
 ---
 
 # Ferris Project Tools
@@ -16,6 +16,11 @@ Use the Ferris MCP tools to find what changed, search project knowledge, and man
 - Answering how Ferris itself works (Inbox, Tasks, Chat, client portal, magic links, meetings, knowledge, sync, workflows, agents, integrations) with `search_software_context` and bank `ferris-documentation`
 - Looking up third-party platform docs (Qualtrics, EngineHire, and others) attached to a project
 - Creating, updating, or tracking tasks, issues, deliverables, milestones, workstreams, and requirements
+- Finding planned tasks (suggested, nobody agreed yet) and committing them (`list_tasks` with `commitment`, `commit_task`)
+- What blocks what (`list_task_relations`, `list_deliverable_relations`) and who changed what (`list_*_changes`)
+- The schedule forecast and what-ifs (`get_schedule_forecast`, `simulate_scenario`)
+- Searching the organization's own playbooks, templates and past work (`search_org_context`)
+- Starting a new project as a draft (`create_project`)
 - Browsing project documents and their summaries
 - Looking up project members, contacts, and actors for task assignment
 
@@ -35,7 +40,8 @@ To pick the right search tool:
 
 - Client engagement knowledge (meetings, decisions, SOW, people, project documents) → `search_project_context`
 - How Ferris itself works → `search_software_context` with `bank: "ferris-documentation"`
-- How a connected platform works (Qualtrics, EngineHire, etc.) → `search_software_context` with that bank's name
+- How a connected platform works (Qualtrics, EngineHire, etc.) → `search_software_context` with a bank name from `list_software_banks`
+- The organization's own playbooks, templates and past work, and synced content not routed to a single project → `search_org_context` with the organization id
 
 Do not use `search_software_context` for what happened on an engagement. Do not use `search_project_context` for Ferris product how-to.
 
@@ -49,6 +55,23 @@ Do not use `search_software_context` for what happened on an engagement. Do not 
 - A client's sign-off or decision is its own task with the client contact as `responsible`. Leave its `estimated_days` empty.
 
 Task statuses: `backlog`, `pending`, `in_progress`, `review`, `blocked`, `completed`, `cancelled`. Priorities: `critical`, `high`, `medium`, `low`.
+
+## Planned tasks, relations and history
+
+- A task's `commitment` is `planned` (Ferris or someone suggested it; nobody agreed yet) or `committed`. `list_tasks` with `commitment: "planned"` lists the suggestions. `commit_task` commits one; ask the user first, since it tells the task's people.
+- `list_task_relations` and `list_deliverable_relations` return links in both directions. `is_blocked_by` means the source waits on the target; `blocks` means the source must finish before the target starts.
+- The `list_*_changes` tools return change history, newest first: `field_name`, `old_value`, `new_value`, `actor_id`, `created_at`. `list_task_changes` needs a `task_id`. The deliverable, milestone, workstream and requirement tools take one item's id, or none for every item on the project; send `since` with none.
+- `attach_task_file` attaches a file (base64, at most 50 MB) to a task or one of its comments.
+
+## Forecast and what-ifs
+
+`get_schedule_forecast` reads the stored forecast: the likely (P50) and fairly sure (P80) finish dates, the chance of finishing on time, each deliverable's dates, and the tasks that move the date most. A draft project returns plan dates instead (`basis: "plan"`).
+
+`simulate_scenario` answers a what-if, from a `question` in words or from `events`. Nothing is saved. If it returns only `clarifying_question`, ask the user and send their answer as a new question. It can take up to 45 seconds.
+
+## New projects
+
+`create_project` creates a draft with the user as its member and Project Manager. A draft runs nothing until the kickoff is confirmed in the Ferris app: give the user `app_url`, where they add the team, documents and requirements and start the project.
 
 ## Milestones and workstreams
 
@@ -79,7 +102,7 @@ On `update_milestone` and `update_workstream`, only the fields you send change. 
 `search_software_context` searches a software bank attached to the project:
 
 - `bank: "ferris-documentation"`: Ferris product how-to
-- Other banks (`qualtrics`, `enginehire`, ...): third-party platform docs enabled on the project
+- Other banks (`qualtrics`, `enginehire`, ...): third-party platform docs enabled on the project. `list_software_banks` lists them.
 
 If the bank is not enabled on the project, the tool returns the banks that are. Ask complete questions, not keywords. If a Ferris how-to result is an overview page, run one follow-up query for the related topic.
 
@@ -105,7 +128,11 @@ Use Ferris how-to facts in your answer without citing them, and do not mention t
 | `list_organizations` | -- | -- |
 | `list_projects` | -- | `name_filter`, `limit`, `offset` |
 | `get_project` | `project_id` | -- |
+| `create_project` | `organization_id`, `name` | `description`, `account_id`, `language` |
 | `update_project` | `project_id` | `name`, `description`, `language` |
+| `list_project_changes` | `project_id` | `since`, `limit`, `offset` |
+| `get_schedule_forecast` | `project_id` | -- |
+| `simulate_scenario` | `project_id` | `question`, `events` |
 
 ### Project team
 
@@ -124,19 +151,23 @@ Use Ferris how-to facts in your answer without citing them, and do not mention t
 
 | Tool | Required | Optional |
 | ---- | -------- | -------- |
-| `list_tasks` | `project_id` | `kind`, `status`, `deliverable_id`, `assigned_actor_id`, `mentioned_actor_id`, `limit`, `offset` |
+| `list_tasks` | `project_id` | `kind`, `commitment`, `status`, `deliverable_id`, `assigned_actor_id`, `mentioned_actor_id`, `limit`, `offset` |
 | `search_tasks` | `project_id`, `query` | `status`, `deliverable_id`, `priority`, `assigned_actor_id`, `limit`, `offset` |
 | `get_task` | `project_id`, `task_id` | -- |
 | `get_task_requests` | `project_id`, `task_id` | -- |
 | `create_task` | `project_id`, `title` | `status`, `description`, `priority`, `deliverable_id`, `assignees`, `estimated_days`, `due_date`, `start_date`, `portal_task_state`, `kind` |
 | `update_task` | `project_id`, `task_id` | `title`, `description`, `status`, `priority`, `deliverable_id`, `assignee_ids`, `assignees`, `estimated_days`, `due_date`, `start_date`, `resolution`, `reason`, `portal_task_state` |
 | `cancel_task` | `project_id`, `task_id`, `reason` | -- |
+| `commit_task` | `project_id`, `task_id` | -- |
+| `list_task_relations` | `project_id`, `task_id` | `limit`, `offset` |
+| `list_task_changes` | `project_id`, `task_id` | `since`, `limit`, `offset` |
 | `list_issues` | `project_id` | `status`, `limit`, `offset` |
 | `get_issue` | `project_id`, `issue_id` | -- |
 | `update_issue` | `project_id`, `issue_id` | `title`, `description`, `status`, `priority`, `deliverable_id`, `assignee_ids`, `assignees`, `estimated_days`, `due_date`, `start_date`, `reason` |
 | `resolve_issue` | `project_id`, `issue_id`, `resolution` | -- |
 | `list_task_attachments` | `project_id`, `task_id` | -- |
 | `get_attachment_download_url` | `project_id`, `task_id`, `attachment_id` | `expires_in_minutes` |
+| `attach_task_file` | `project_id`, `task_id`, `filename`, `content_base64` | `label`, `comment_id` |
 
 ### Task comments
 
@@ -156,10 +187,13 @@ Use Ferris how-to facts in your answer without citing them, and do not mention t
 | `create_deliverable` | `project_id`, `title` | `status`, `description`, `priority`, `requirement_ids`, `workstream_id`, `start_date`, `due_date`, `assignees` |
 | `update_deliverable` | `project_id`, `deliverable_id` | `title`, `description`, `status`, `priority`, `requirement_ids`, `workstream_id`, `start_date`, `due_date`, `assignees` |
 | `cancel_deliverable` | `project_id`, `deliverable_id` | -- |
+| `list_deliverable_relations` | `project_id`, `deliverable_id` | `limit`, `offset` |
+| `list_deliverable_changes` | `project_id` | `deliverable_id`, `since`, `limit`, `offset` |
 | `list_requirements` | `project_id` | `status`, `uncovered_only`, `limit`, `offset` |
 | `bulk_create_requirements` | `project_id`, `items` | -- |
 | `update_requirement` | `project_id`, `requirement_id` | `title`, `description`, `requirement_type`, `status`, `met_at`, `acceptance_criteria`, `source`, `sort_order`, `assignees` |
 | `delete_requirement` | `project_id`, `requirement_id` | -- |
+| `list_requirement_changes` | `project_id` | `requirement_id`, `since`, `limit`, `offset` |
 
 A requirement's `status` is `proposed`, `confirmed`, `withdrawn` or `done`. Set `done` when someone says the requirement is met. `met_at` says when: it is set only with `done`, defaults to now, and is cleared when the status leaves `done`.
 
@@ -171,10 +205,12 @@ A requirement's `status` is `proposed`, `confirmed`, `withdrawn` or `done`. Set 
 | `create_milestone` | `project_id`, `name` | `description`, `target_date`, `date_source`, `status`, `deliverable_ids`, `assignees` |
 | `update_milestone` | `project_id`, `milestone_id` | `name`, `description`, `target_date`, `date_source`, `status`, `deliverable_ids`, `assignees` |
 | `cancel_milestone` | `project_id`, `milestone_id` | -- |
+| `list_milestone_changes` | `project_id` | `milestone_id`, `since`, `limit`, `offset` |
 | `list_workstreams` | `project_id` | `limit`, `offset` |
 | `create_workstream` | `project_id`, `name` | `description`, `deliverable_ids` |
 | `update_workstream` | `project_id`, `workstream_id` | `name`, `description`, `deliverable_ids` |
 | `delete_workstream` | `project_id`, `workstream_id` | -- |
+| `list_workstream_changes` | `project_id` | `workstream_id`, `since`, `limit`, `offset` |
 
 ### Documents and search
 
@@ -188,6 +224,8 @@ A requirement's `status` is `proposed`, `confirmed`, `withdrawn` or `done`. Set 
 | `get_artifact_download_url` | `project_id`, `artifact_id` | `expires_in_minutes` |
 | `search_project_context` | `project_id`, `query` | `document_ids`, `limit` |
 | `search_software_context` | `project_id`, `query`, `bank` | `limit` |
+| `list_software_banks` | `project_id` | `limit`, `offset` |
+| `search_org_context` | `organization_id`, `query` | `limit` |
 
 ### Meetings
 
@@ -274,6 +312,32 @@ Each update has a `type` (`assigned`, `unblocked`, `updated`, `comment`, `mentio
   "priority": "high",
   "due_date": "2026-08-15",
   "assignees": [{ "actor_id": "<actor_id>", "raci_role": "responsible" }]
+} }
+```
+
+### Review planned work and commit it
+
+```json
+// 1. The planned tasks on a deliverable
+{ "tool": "list_tasks", "arguments": {
+  "project_id": "<project_id>",
+  "deliverable_id": "<deliverable_id>",
+  "commitment": "planned"
+} }
+
+// 2. What one of them waits on
+{ "tool": "list_task_relations", "arguments": { "project_id": "<project_id>", "task_id": "<task_id>" } }
+
+// 3. After the user agrees, commit it
+{ "tool": "commit_task", "arguments": { "project_id": "<project_id>", "task_id": "<task_id>" } }
+```
+
+### What changed on the plan this week
+
+```json
+{ "tool": "list_milestone_changes", "arguments": {
+  "project_id": "<project_id>",
+  "since": "2026-12-01T00:00:00Z"
 } }
 ```
 
