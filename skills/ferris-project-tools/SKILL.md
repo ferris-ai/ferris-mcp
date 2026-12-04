@@ -53,6 +53,7 @@ Do not use `search_software_context` for what happened on an engagement. Do not 
 - `assignees` are objects with `actor_id` (from `list_project_actors`) and a RACI `raci_role`: `responsible`, `accountable`, `consulted`, or `informed`. Sending `assignees` replaces the whole set.
 - A task has one assignee, its `responsible`: the person who does the step, or the client contact who has to answer or act. Put who signs off, gives input or is kept informed on the task's deliverable (`update_deliverable`), not on the task. `list_deliverables` returns each deliverable's `assignees`.
 - A client's sign-off or decision is its own task with the client contact as `responsible`. Leave its `estimated_days` empty.
+- To ask a client for something, create the task with the client contact as `responsible` and `portal_task_state` `needs_review`, then write what it asks with `update_task_request` (`ask`, and `questions` as `{label, type, required, options, helpText}`). Show the user the text first. Nothing goes to the client until a person sends it in Ferris, and once it is sent the tool refuses changes.
 
 Task statuses: `backlog`, `pending`, `in_progress`, `review`, `blocked`, `completed`, `cancelled`. Priorities: `critical`, `high`, `medium`, `low`.
 
@@ -157,6 +158,7 @@ Use Ferris how-to facts in your answer without citing them, and do not mention t
 | `get_task_requests` | `project_id`, `task_id` | -- |
 | `create_task` | `project_id`, `title` | `status`, `description`, `priority`, `deliverable_id`, `assignees`, `estimated_days`, `due_date`, `start_date`, `portal_task_state`, `kind` |
 | `update_task` | `project_id`, `task_id` | `title`, `description`, `status`, `priority`, `deliverable_id`, `assignee_ids`, `assignees`, `estimated_days`, `due_date`, `start_date`, `resolution`, `reason`, `portal_task_state` |
+| `update_task_request` | `project_id`, `task_id` | `ask`, `questions` |
 | `cancel_task` | `project_id`, `task_id`, `reason` | -- |
 | `commit_task` | `project_id`, `task_id` | -- |
 | `list_task_relations` | `project_id`, `task_id` | `limit`, `offset` |
