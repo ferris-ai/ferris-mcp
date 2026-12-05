@@ -135,6 +135,7 @@ Tools marked **Write (destructive)** delete, cancel, remove, overwrite, or send 
 | `update_task` | Write (destructive) | Change a task. To complete it, set status `completed` with a `resolution`; to cancel it, set status `cancelled` with a `reason`. |
 | `update_task_request` | Write (destructive) | Write what a client's task asks: the ask and the questions. Before it is sent this only saves it. On a task the client has answered it asks a follow-up, which goes to the client right away. |
 | `send_task_request` | Write (destructive) | Send a client's staged task to the client, as you: it goes live on their portal and they are emailed when the portal does that. |
+| `unsend_task_request` | Write (destructive) | Take a sent client task back off their portal, as you, without telling them. `send_task_request` sends it again. |
 | `cancel_task` | Write (destructive) | Cancel a task with a reason. It stays in Ferris with status `cancelled`, and the reason is stored as its close reason. |
 | `commit_task` | Write (destructive) | Commit a planned task: you agree the work will be done. |
 | `list_task_relations` | Read | What blocks a task, what it blocks, and related tasks. |
