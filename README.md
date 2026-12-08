@@ -95,7 +95,6 @@ Tools marked **Write (destructive)** delete, cancel, remove, overwrite, or send 
 | `prepare_daily_brief` | Write | Start today's brief the way opening the Ferris Inbox does: fix today's moves and have Ferris write the brief. |
 | `list_my_flow_cards` | Read | Your Flow cards in a project, as the Flow screen shows them: the tasks waiting on you, most worth doing first, each with its buttons and Ferris's digest. |
 | `answer_flow_card` | Write (destructive) | Press a button on one of your Flow cards, as you. No Ferris agent follows up; the result says when people would have been told and gives Ferris's drafts. |
-| `get_next_actions` | Read | Your ranked next steps in a project: work in progress and up to three ready tasks worth doing next. |
 
 ### Organizations and projects
 
@@ -106,8 +105,6 @@ Tools marked **Write (destructive)** delete, cancel, remove, overwrite, or send 
 | `get_project` | Read | Get full details of a specific project by ID, with its milestones and workstreams. |
 | `create_project` | Write | Start a project as a draft, with you as its member and Project Manager. You confirm the kickoff in the Ferris app. |
 | `list_project_changes` | Read | Change history of the project's goal and strategic objectives. |
-| `get_schedule_forecast` | Read | The project's schedule forecast: likely and fairly sure finish dates, on-time chance, and what moves the date. |
-| `simulate_scenario` | Read | Answer a what-if about the schedule, before and after. Nothing is saved. |
 | `update_project` | Write (destructive) | Update a project's fields. |
 
 ### Project team
