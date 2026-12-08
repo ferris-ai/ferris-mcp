@@ -31,7 +31,7 @@ For "my brief" or "what's my day", call `get_daily_brief` with the organization 
 
 For "go through my Flow", call `list_my_flow_cards` with the project id and show one card at a time: its headline, Ferris's sitrep and recommended button, and its buttons. Press a button with `answer_flow_card` only after the user picks it; a button with an `input_label` needs their words in `input` (an option button sends the chosen option's label), one with `needs_person` a `person_actor_id`, and `not_needed` a `reason_pick` from the button's `reasons` (with `covered_by_task`, the covering task's id in `linked_task_id`). When the result has `others_not_told: true`, tell the user nobody was told and show `drafted_messages`; offer to post one as a task comment, and post nothing without a yes.
 
-For one project's next steps, call `list_tasks` with the user's `assigned_actor_id` and the open statuses, in progress first. In `list_project_actors`, the user's own actor has `is_you: true`.
+For one project's next steps, call `list_tasks` with the user's `assigned_actor_id` and `status` `[in_progress, review, blocked, pending]`, in progress first. In `list_project_actors`, the user's own actor has `is_you: true`.
 
 For "are we on track?" or "when will this land?", answer from milestones and deliverables: `list_milestones` for the next milestone and its date, and `list_deliverables` for what is blocked or past due. Ferris does not forecast dates or run what-ifs right now. For "what if X slips", say so, then name the milestones and work that X feeds.
 
