@@ -1,6 +1,6 @@
 ---
 name: ferris-project-tools
-description: Work with Ferris projects, tasks, issues, deliverables, milestones, workstreams, requirements, documents, meetings, and client contacts, see what changed and what is planned, forecast the schedule, and search project, organization or Ferris product knowledge. Use when working with client projects, tracking tasks, reviewing documents, searching project context, or answering how Ferris itself works.
+description: Work with Ferris projects, tasks, issues, deliverables, milestones, workstreams, requirements, documents, meetings, and client contacts, see what changed and what is planned, and search project, organization or Ferris product knowledge. Use when working with client projects, tracking tasks, reviewing documents, searching project context, or answering how Ferris itself works.
 ---
 
 # Ferris Project Tools
@@ -18,7 +18,6 @@ Use the Ferris MCP tools to find what changed, search project knowledge, and man
 - Creating, updating, or tracking tasks, issues, deliverables, milestones, workstreams, and requirements
 - Finding planned tasks (suggested, nobody agreed yet) and committing them (`list_tasks` with `commitment`, `commit_task`)
 - What blocks what (`list_task_relations`, `list_deliverable_relations`) and who changed what (`list_*_changes`)
-- The schedule forecast and what-ifs (`get_schedule_forecast`, `simulate_scenario`)
 - Searching the organization's own playbooks, templates and past work (`search_org_context`)
 - Starting a new project as a draft (`create_project`)
 - Browsing project documents and their summaries
@@ -32,7 +31,9 @@ For "my brief" or "what's my day", call `get_daily_brief` with the organization 
 
 For "go through my Flow", call `list_my_flow_cards` with the project id and show one card at a time: its headline, Ferris's sitrep and recommended button, and its buttons. Press a button with `answer_flow_card` only after the user picks it; a button with an `input_label` needs their words in `input` (an option button sends the chosen option's label), one with `needs_person` a `person_actor_id`, and `not_needed` a `reason_pick` from the button's `reasons` (with `covered_by_task`, the covering task's id in `linked_task_id`). When the result has `others_not_told: true`, tell the user nobody was told and show `drafted_messages`; offer to post one as a task comment, and post nothing without a yes.
 
-For one project's next steps, `get_next_actions` ranks the user's own work by default. In `list_project_actors`, the user's own actor has `is_you: true`.
+For one project's next steps, call `list_tasks` with the user's `assigned_actor_id` and `status` `[in_progress, review, blocked, pending]`, in progress first. In `list_project_actors`, the user's own actor has `is_you: true`.
+
+For "are we on track?" or "when will this land?", answer from milestones and deliverables: `list_milestones` for the next milestone and its date, and `list_deliverables` for what is blocked or past due. Ferris does not forecast dates or run what-ifs right now. For "what if X slips", say so, then name the milestones and work that X feeds.
 
 Most other tools need a `project_id`. Get it from `list_projects` (optionally with `name_filter`), then pass it to the other calls.
 
@@ -63,12 +64,6 @@ Task statuses: `backlog`, `pending`, `in_progress`, `review`, `blocked`, `comple
 - `list_task_relations` and `list_deliverable_relations` return links in both directions. `is_blocked_by` means the source waits on the target; `blocks` means the source must finish before the target starts.
 - The `list_*_changes` tools return change history, newest first: `field_name`, `old_value`, `new_value`, `actor_id`, `created_at`. `list_task_changes` needs a `task_id`. The deliverable, milestone, workstream and requirement tools take one item's id, or none for every item on the project; send `since` with none.
 - `attach_task_file` attaches a file (base64, at most 50 MB) to a task or one of its comments.
-
-## Forecast and what-ifs
-
-`get_schedule_forecast` reads the stored forecast: the likely (P50) and fairly sure (P80) finish dates, the chance of finishing on time, each deliverable's dates, and the tasks that move the date most. A draft project returns plan dates instead (`basis: "plan"`).
-
-`simulate_scenario` answers a what-if, from a `question` in words or from `events`. Nothing is saved. If it returns only `clarifying_question`, ask the user and send their answer as a new question. It can take up to 45 seconds.
 
 ## New projects
 
@@ -120,7 +115,6 @@ Use Ferris how-to facts in your answer without citing them, and do not mention t
 | `prepare_daily_brief` | `organization_id` | `timezone`, `project_id` |
 | `list_my_flow_cards` | `project_id` | `limit`, `start` |
 | `answer_flow_card` | `project_id`, `task_id`, `button` | `input`, `person_actor_id`, `task_ids`, `reason_pick`, `linked_task_id` |
-| `get_next_actions` | `project_id` | `actor_id`, `limit` |
 
 ### Organizations and projects
 
@@ -132,8 +126,6 @@ Use Ferris how-to facts in your answer without citing them, and do not mention t
 | `create_project` | `organization_id`, `name` | `description`, `account_id`, `language` |
 | `update_project` | `project_id` | `name`, `description`, `language` |
 | `list_project_changes` | `project_id` | `since`, `limit`, `offset` |
-| `get_schedule_forecast` | `project_id` | -- |
-| `simulate_scenario` | `project_id` | `question`, `events` |
 
 ### Project team
 
