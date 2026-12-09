@@ -15,6 +15,19 @@ When the server adds, removes or renames a tool or argument, update all of these
 - Name only tools and arguments that the server lists. A model that calls an unlisted argument gets an error.
 - To check, call `tools/list` on the server. For each tool, compare `inputSchema.properties` with the arguments in the tables. Then compare `inputSchema.required` with the Required column. You can omit `limit` and `offset` from list tools.
 
+## Validate in the Claude plugin directory before you merge
+
+The Claude plugin directory reads this repo from GitHub. GitLab mirrors `main` to GitHub after each merge, and the directory then scans the new commit. A refused file or a missing disclosure blocks the listing, so find it before you merge:
+
+1. Push your branch to GitHub as well as GitLab.
+2. In the directory's developer portal, start a new plugin submission from the same repository and folder, with your branch. Select **Validate**. Do not submit it.
+3. Fix every finding marked **Blocking**, push, and validate again.
+4. Merge only when no finding blocks. Then delete the branch on GitHub.
+
+The directory accepts only Markdown, text, JSON, YAML and the allowed image types from organizations that are not Verified. It refuses scripts, files that start with `#!`, and agent instruction files such as `AGENTS.md` and `CLAUDE.md`.
+
+When you add a tool that records, contacts or notifies other people, add it to "Your data and other people" in `README.md`.
+
 ## Build the OpenAI directory ZIP
 
 The OpenAI plugin directory rejects a ZIP that contains `apps` or `.app.json` (error `app_configuration_excluded`). The Codex manifest uses `.app.json` for installs from this repo's marketplace. For the directory ZIP, swap `apps` for `mcpServers` in a copy of the manifest, and leave `.app.json` out.

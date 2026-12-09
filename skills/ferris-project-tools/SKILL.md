@@ -229,6 +229,8 @@ A requirement's `status` is `proposed`, `confirmed`, `withdrawn` or `done`. Set 
 | ---- | -------- | -------- |
 | `add_ferris_to_meeting` | `title`, `meeting_url` | `start_time`, `transcript_language`, `project_id`, `organization_id` |
 
+`add_ferris_to_meeting` records everyone in the call. Call it only when the user asks for it. Before you call it, remind the user to tell the other people in the call that Ferris joins as a participant named "Ferris" and records the call.
+
 ### Client accounts and contacts
 
 | Tool | Required | Optional |
