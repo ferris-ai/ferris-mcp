@@ -68,6 +68,22 @@ Add a custom connector with the server URL above, then sign in to Ferris when as
 
 The server uses OAuth 2.1. Your assistant opens a browser window, you sign in to Ferris (or confirm if you are already signed in), and the assistant stores the token. You can sign in with Google, an email magic link, or an email and password if your account has one.
 
+## Your data and other people
+
+Each tool call goes to the Ferris server at `api.tryferris.app` with the values the assistant passes to it. Ferris stores what you create or upload, as the [privacy policy](https://tryferris.ai/legal/privacy-policy) describes. The plugin itself stores nothing on your computer and sends data to no other service.
+
+Some tools reach people other than you. The assistant uses them only when you ask:
+
+| Action | Who learns about it |
+| ------ | ------------------- |
+| Assign a task to someone (`create_task`, `update_task`) | Ferris tells each new assignee. |
+| @-mention someone in a comment (`create_task_comment`) | Ferris tells each person you mention. |
+| Send or follow up on a client's task (`send_task_request`, `update_task_request`) | The client contact sees it on their portal and can get an email. |
+| Invite someone to your organization (`invite_org_member`) | Ferris emails the invitation to them. |
+| Send Ferris to a call (`add_ferris_to_meeting`) | Everyone in the call. Ferris joins as a participant named "Ferris" and records the call. Tell everyone in the call first. |
+
+Ferris also keeps details about other people that you add or that it reads from your projects: team members and client contacts, with their names, email addresses, roles and time zones.
+
 ## Skills
 
 | Skill | What it does |
@@ -205,7 +221,9 @@ Tools marked **Write (destructive)** delete, cancel, remove, overwrite, or send 
 
 | Tool | Access | What it does |
 | ---- | ------ | ------------ |
-| `add_ferris_to_meeting` | Write | Send Ferris to a Meet, Zoom, or Teams call to capture the transcript. |
+| `add_ferris_to_meeting` | Write | Send Ferris to a Meet, Zoom, or Teams call to record it and capture the transcript. |
+
+`add_ferris_to_meeting` records other people. Ferris joins the call as a participant named "Ferris", so everyone in the call can see it in the participant list. It records the call's audio and video and makes a transcript. Before you send Ferris to a call, tell everyone in the call that Ferris records it, and follow the recording consent laws that apply to you and to them.
 
 ### Client accounts and contacts
 
